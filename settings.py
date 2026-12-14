@@ -23,9 +23,9 @@ class SettingsFile(TypedDict):
     enable_badges_emotes: bool
     available_drops_check: bool
     priority_mode: PriorityMode
-    # LOCAL CHANGE 2026-10-11/12: campaign interval (seconds) and shutdown keys (OFF by default).
+    # LOCAL CHANGE 2026-10-11/12: campaign interval (seconds) and shutdown minutes.
+    # 2026-12-14 (smart shutdown v5): 'shutdown_when_done' removed; ON/OFF is no longer saved.
     campaign_check_interval: int
-    shutdown_when_done: bool
     shutdown_wait_minutes: int
 
 
@@ -43,7 +43,6 @@ default_settings: SettingsFile = {
     "priority_mode": PriorityMode.PRIORITY_ONLY,
     # LOCAL CHANGE 2026-10-11/12: defaults for the interval and shutdown settings.
     "campaign_check_interval": CAMPAIGN_CHECK_DEFAULT_SECONDS,
-    "shutdown_when_done": False,
     "shutdown_wait_minutes": 2,
 }
 
@@ -69,9 +68,9 @@ class Settings:
     enable_badges_emotes: bool
     available_drops_check: bool
     priority_mode: PriorityMode
-    # LOCAL CHANGE 2026-10-11/12: campaign interval (seconds) and shutdown keys (OFF by default).
+    # LOCAL CHANGE 2026-10-11/12: campaign interval (seconds) and shutdown minutes.
+    # 2026-12-14 (smart shutdown v5): 'shutdown_when_done' removed; ON/OFF is no longer saved.
     campaign_check_interval: int
-    shutdown_when_done: bool
     shutdown_wait_minutes: int
 
     PASSTHROUGH = ("_settings", "_args", "_altered")

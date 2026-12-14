@@ -55,6 +55,14 @@ A fork-free local copy of DevilXD/TwitchDropsMiner (https://github.com/DevilXD/T
 
 ## 4. Change log (all local changes, newest first)
 
+### 4.00 Smart shutdown v5 (2026-12-14)
+**Problem:** a timer started in the evening was ON again after the next day's autostart.
+**Cause:** v4 saved `shutdown_when_done: true` in `settings.json`; at startup `update_shutdown_state`
+saw it and started a new timer by itself.
+**Fix:** ON/OFF lives only in memory (`_shutdown_deadline` is not None = ON). The settings key is removed,
+so an old `true` in `settings.json` is dropped on load. Every start of the miner = shutdown OFF.
+The minutes value (`shutdown_wait_minutes`) is still remembered. Text `shutdown_on` in `translate.py` is now unused.
+
 ### 4.0 Publish safety v1 + diag log v2 + fork README v1 (2026-12-14)
 - `README.md`: fork notice at the top (credits to DevilXD, Claude Code disclaimer, table of changes,
   how to run from source). The original README follows unchanged. Update the table when a feature changes.
@@ -91,7 +99,7 @@ Twitch accepted it for login and inventory but refused the campaign list
 - If mining restarts during the 60 s warning, the miner cancels it.
 - "Nothing to mine" = no active, unfinished campaign for any game in `wanted_games`.
 - Windows only. Closing the miner stops the timer (not the 60 s Windows warning).
-**Code:** `settings.py` keys `shutdown_when_done` (False) and `shutdown_wait_minutes` (2);
+**Code:** `settings.py` key `shutdown_wait_minutes` (2) (`shutdown_when_done` removed in v5, see 4.00);
 `twitch.py` attributes `_shutdown_*` (must be created BEFORE `self.gui = GUIManager(self)`),
 methods `_nothing_to_mine`, `shutdown_seconds_left`, `_schedule_shutdown_check`, `start_shutdown_timer`,
 `update_shutdown_state` (called in GAMES_UPDATE after every campaign check), `cancel_shutdown`;

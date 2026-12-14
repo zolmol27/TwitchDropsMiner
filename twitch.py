@@ -628,7 +628,10 @@ class Twitch:
         # AttributeError '_shutdown_deadline'). See CLAUDE.md.
         # True while a Windows shutdown countdown started by the miner is pending
         self._shutdown_scheduled: bool = False
-        # when the user's shutdown timer ends (None = no timer running)
+        # when the user's shutdown timer ends (None = no timer running = shutdown OFF).
+        # LOCAL CHANGE 2026-12-14 (smart shutdown v5): this is the only ON/OFF state and it lives
+        # in memory, so every start of the miner begins with the shutdown OFF. v4 also saved
+        # 'shutdown_when_done' in settings.json, which re-armed the timer on the next autostart.
         self._shutdown_deadline: datetime | None = None
         self._shutdown_waiting_logged: bool = False
         # True after "nothing to mine" was seen once after the timer; a second, fresh check confirms
@@ -1767,6 +1770,8 @@ class Twitch:
     # v2 wait started after all priority drops claimed; v3 OFF by default, Start button, visible timer;
     # v4 fixes the startup crash, "nothing to mine" = the miner is not mining anything, and a second
     # fresh campaign check confirms it before shutdown. See CLAUDE.md.
+    # LOCAL CHANGE 2026-12-14 (smart shutdown v5): ON/OFF is no longer saved in settings.json;
+    # the timer is ON only while _shutdown_deadline is set, in this run of the miner.
     def _nothing_to_mine(self) -> bool:
         """
         True if the miner is not mining anything: no active, unfinished campaign for any game
@@ -1810,7 +1815,6 @@ class Twitch:
             self.print("Automatic shutdown only works on Windows; nothing was changed.")
             return False
         minutes = max(1, int(self.settings.shutdown_wait_minutes))
-        self.settings.shutdown_when_done = True
         self._shutdown_scheduled = False
         self._shutdown_waiting_logged = False
         self._shutdown_confirm_pending = False
@@ -1844,12 +1848,8 @@ class Twitch:
                     self.cancel_shutdown()
                     self.print("Shutdown cancelled: mining started again.")
                 return
-            if not self.settings.shutdown_when_done:
-                return  # OFF: nothing happens until the Start button is pressed
             if self._shutdown_deadline is None:
-                # armed in settings.json but not started in this run: start the timer now
-                self.start_shutdown_timer()
-                return
+                return  # OFF: nothing happens until the Start button is pressed
             left = self.shutdown_seconds_left() or 0
             if left > 0:
                 minutes_left = -(-left // 60)
@@ -1881,7 +1881,6 @@ class Twitch:
             self._shutdown_waiting_logged = False
             self._shutdown_confirm_pending = False
             self._cancel_shutdown_recheck()
-            self.settings.shutdown_when_done = False
             self.print(
                 "Checked again: nothing to mine. Windows shuts down in 60 seconds. "
                 "Use Cancel shutdown in Settings to stop it."
@@ -1894,8 +1893,7 @@ class Twitch:
         """Stop the timer, and any Windows countdown started by the miner."""
         import subprocess
         import sys
-        was_armed = self.settings.shutdown_when_done
-        self.settings.shutdown_when_done = False
+        was_armed = self._shutdown_deadline is not None
         self._shutdown_deadline = None
         self._shutdown_waiting_logged = False
         self._shutdown_confirm_pending = False

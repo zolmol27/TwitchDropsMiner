@@ -2000,10 +2000,9 @@ class SettingsPanel:
         """Show the shutdown state and the countdown; repeats every second."""
         twitch = self._manager._twitch
         left = twitch.shutdown_seconds_left()
-        if not self._settings.shutdown_when_done:
+        # LOCAL CHANGE 2026-12-14 (smart shutdown v5): OFF = no timer running in this run.
+        if left is None:
             text = _("gui", "settings", "general", "shutdown_off")
-        elif left is None:
-            text = _("gui", "settings", "general", "shutdown_on")
         elif left > 0:
             text = _("gui", "settings", "general", "shutdown_running").format(
                 f"{left // 60:02d}:{left % 60:02d}"
