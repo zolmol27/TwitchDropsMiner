@@ -1,5 +1,66 @@
 # Twitch Drops Miner
 
+<!-- LOCAL CHANGE 2026-12-14 (fork README v1): fork notice, changes, disclaimer and credits. -->
+> [!NOTE]
+> **This is a personal fork of [DevilXD/TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner).**
+> All credit for the application goes to **[DevilXD](https://github.com/DevilXD)**, its original creator,
+> and to the contributors listed under [Credits](#credits). This fork only adds the changes described below.
+> The original documentation follows after this section, unchanged.
+
+## About this fork
+
+### Disclaimer
+
+- The changes in this fork were written with **[Claude Code](https://claude.com/claude-code)** (Anthropic's AI coding assistant)
+  and tested by the fork owner on Windows. They have **not** been reviewed or approved by DevilXD.
+- This fork is not affiliated with or endorsed by DevilXD or Twitch. Use it at your own risk.
+- Please report problems with the changes below in **this repository's** issues, not in the original project.
+  For anything else, the original project is the place to go.
+- The software is provided under the original [MIT License](LICENSE), copyright DevilXD.
+
+### Changes compared to the original
+
+Based on upstream commit `f693b0c` (2026-10-09). Every changed block in the code is marked with a
+`# LOCAL CHANGE <date> (<feature> v<N>)` comment, so the changes are easy to find and review.
+
+| Feature | What it does | Files |
+|---|---|---|
+| **Campaign check interval** | The interval for re-checking drop campaigns is a setting (Settings → General) instead of a fixed hour. Number + minutes/seconds, **Confirm** saves it and refreshes at once. Default 1 hour, minimum 60 seconds. | `settings.py`, `constants.py`, `twitch.py`, `gui.py` |
+| **Smart shutdown timer** (Windows) | Off by default. Set a number of minutes and press **Start**. When the timer ends and nothing is left to mine, the miner re-checks the campaigns once more and then shuts Windows down with a 60-second warning. If mining is still going on, it waits until mining is finished. **Cancel** stops the timer or the Windows countdown; if mining resumes during the countdown, the shutdown is cancelled automatically. | `twitch.py`, `gui.py`, `settings.py` |
+| **Browser login** | Login through a Chrome, Edge or Brave window, ported from upstream commits `3f6f0ef` and `99d12fd`. Fixes the campaign list being refused (`401 Unauthorized`) with device-code tokens, which stopped new campaigns from being found. | `twitch.py`, `translate.py`, `requirements.txt` |
+| **User agents** | Browser and Android app user agents updated, ported from upstream commit `69a4ff9`. | `constants.py` |
+| **Campaign scan summary** | After every campaign check, the output shows per game how many campaigns are active and minable, so it is clear why a game is or isn't being mined. | `twitch.py` |
+| **Campaign list fallback** | If Twitch refuses or returns an empty campaign list, the miner logs it clearly and tries the other client types instead of stopping the whole fetch. | `twitch.py` |
+| **Optional diagnostics** | Masked login and request diagnostics in `diag.log`, **off by default**. Enable with the environment variable `TDM_DIAG=1`. Tokens are never written in full. | `twitch.py` |
+| **Watch URL fix** | Channel watch URLs are always built from the web client. | `channel.py` |
+| **Safer `.gitignore`** | Also ignores backup copies of `cookies.jar`, `diag.log` and `*.bak` files, so personal data isn't committed by accident. | `.gitignore` |
+
+### Running this fork
+
+This fork has no prebuilt executable; the releases linked further below are DevilXD's and do **not**
+include these changes. Run it from source (Python 3.10 or newer):
+
+```powershell
+git clone https://github.com/zolmol27/TwitchDropsMiner.git
+cd TwitchDropsMiner
+python -m pip install -r requirements.txt
+python main.py
+```
+
+Chrome, Edge or Brave must be installed for the browser login. To turn on diagnostics for one run (PowerShell):
+
+```powershell
+$env:TDM_DIAG = "1"; python main.py
+```
+
+> [!CAUTION]
+> Never upload your miner folder to GitHub (for example with "Add files via upload"): `cookies.jar` holds your
+> Twitch login. Use `git push`, which respects `.gitignore`.
+
+---
+
+## Original documentation (by DevilXD)
+
 This application allows you to AFK mine timed Twitch drops, without having to worry about switching channels when the one you were watching goes offline, claiming the drops, or even receiving the stream data itself. This helps you save on bandwidth and hassle.
 
 ### How It Works:

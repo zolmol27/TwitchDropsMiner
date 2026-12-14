@@ -55,7 +55,9 @@ A fork-free local copy of DevilXD/TwitchDropsMiner (https://github.com/DevilXD/T
 
 ## 4. Change log (all local changes, newest first)
 
-### 4.0 Publish safety v1 + diag log v2 (2026-12-14)
+### 4.0 Publish safety v1 + diag log v2 + fork README v1 (2026-12-14)
+- `README.md`: fork notice at the top (credits to DevilXD, Claude Code disclaimer, table of changes,
+  how to run from source). The original README follows unchanged. Update the table when a feature changes.
 - `.gitignore`: also ignores `/*.jar.*` (old token copies), `diag.log`, `*.bak`, `*.bak2`.
 - `twitch.py` `_diag()`: writes `diag.log` only when the environment variable `TDM_DIAG=1` is set
   (it records the login name and user ID). To turn it on in PowerShell: `$env:TDM_DIAG = "1"; python main.py`.
