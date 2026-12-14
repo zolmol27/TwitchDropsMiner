@@ -26,3 +26,8 @@ settings.json
 /*.AppImage.zsync
 .DS_Store
 *.app
+# LOCAL CHANGE 2026-12-14 (publish safety v1): keep personal files out of git
+/*.jar.*
+diag.log
+*.bak
+*.bak2
