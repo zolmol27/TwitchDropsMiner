@@ -23,7 +23,9 @@ This file is public in the fork: keep names, paths and personal settings out of 
 ## 2. What the project is
 
 A fork-free local copy of DevilXD/TwitchDropsMiner (https://github.com/DevilXD/TwitchDropsMiner).
-- Git: `master` = upstream `f693b0c` (2026-10-09). Local changes are committed on branch `local-changes`.
+- Git: the fork has one branch, `master` = upstream `f693b0c` (2026-10-09) + the local changes.
+  Commit to `master` and push with `git push`. Never upload files through the GitHub website:
+  it ignores `.gitignore` and would publish the files in section 7.
 - `git status` shows almost every file as modified: that is only line endings (CRLF).
   Use `git diff --ignore-cr-at-eol` to see the real changes. Real changes are in:
   `twitch.py`, `gui.py`, `settings.py`, `constants.py`, `channel.py`, `translate.py`, `requirements.txt`
@@ -126,7 +128,7 @@ now short texts, note `wraplength=300`, status label fixed `width=40`.
 
 1. Confirm with the owner: does the priority game now start by itself after a fresh start? If not, read the
    output panel and the end of `diag.log` (look for `gql_error`).
-2. Push branch `local-changes` to the fork and merge it into the fork's `master`.
+2. Done 2026-12-14: the local changes are on the fork's `master`.
 3. Upstream has moved on after `99d12fd` (2026-10-28) possibly more. Only login + user-agent commits
    are ported. Updating means merging upstream into the local branch and resolving conflicts in
    `twitch.py`, `gui.py`, `translate.py`.
